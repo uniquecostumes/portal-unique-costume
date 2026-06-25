@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+:root {
+  --bg-app: #f8fafc; /* Slate 50 */
+  --bg-card: #ffffff; /* White */
+  --bg-card-hover: #f1f5f9; /* Slate 100 */
+  --bg-input: #ffffff;
+  --bg-sidebar: #0f172a; /* Slate 900 */
+  --text-primary: #0f172a; /* Slate 900 */
+  --text-secondary: #475569; /* Slate 600 */
+  --text-muted: #64748b; /* Slate 500 */
+  --border-color: #e2e8f0; /* Slate 200 */
+  --border-focus: #cca01d; /* Gold 500 */
+}
+
+.dark {
+  --bg-app: #0f172a; /* Slate 900 */
+  --bg-card: #1e293b; /* Slate 800 */
+  --bg-card-hover: #334155; /* Slate 700 */
+  --bg-input: #0f172a;
+  --bg-sidebar: #020617; /* Slate 950 */
+  --text-primary: #f8fafc; /* Slate 50 */
+  --text-secondary: #cbd5e1; /* Slate 300 */
+  --text-muted: #94a3b8; /* Slate 400 */
+  --border-color: #334155; /* Slate 700 */
+  --border-focus: #cca01d;
+}
+
+@theme {
+  --font-sans: "Nunito", sans-serif;
+  --color-gold-50: #fefcf3;
+  --color-gold-100: #fbf7db;
+  --color-gold-200: #f6eda9;
+  --color-gold-300: #eeda6c;
+  --color-gold-400: #e3bd35;
+  --color-gold-500: #cca01d;
+  --color-gold-600: #a77c15;
+  --color-gold-700: #805b13;
+  --color-gold-800: #654613;
+  --color-gold-900: #543a13;
+  --color-gold-950: #312007;
+
+  /* Semantic UI Colors mapped to CSS Custom Properties */
+  --color-bg-app: var(--bg-app);
+  --color-bg-card: var(--bg-card);
+  --color-bg-card-hover: var(--bg-card-hover);
+  --color-bg-input: var(--bg-input);
+  --color-bg-sidebar: var(--bg-sidebar);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border-main: var(--border-color);
+  --color-border-focus: var(--border-focus);
+}
+
+/* Custom scrollbar and select focus rules for premium feel */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-app);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #cca01d; /* gold-500 */
+}
+
+/* Custom selection */
+::selection {
+  background-color: #cca01d;
+  color: #000000;
+}
+
+/* Prevent horizontal overflow and white body gaps on mobile view */
+html,
+body,
+#root {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Print styles for Invoice Report */
+.printable-invoice {
+  display: none !important;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 15mm 12mm 15mm;
+  }
+
+  .printable-invoice {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+  
+  html, body, #root {
+    background: white !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  /* Reset layout containers for print */
+  #root > div {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+    min-height: 0 !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+    page-break-inside: avoid !important;
+  }
+
+  tfoot {
+    display: table-footer-group !important;
+    page-break-inside: avoid !important;
+  }
+
+  tbody {
+    display: table-row-group !important;
+  }
+
+  tr {
+    page-break-inside: avoid !important;
+  }
+
+  #invoice-print-area {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    min-height: 98vh !important;
+    box-sizing: border-box !important;
+  }
+}
