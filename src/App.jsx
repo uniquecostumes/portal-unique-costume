@@ -121,6 +121,7 @@ function App() {
   const [formPaymentStatus, setFormPaymentStatus] = useState('Not paid');
   const [formRentAmount, setFormRentAmount] = useState('');
   const [formDepositAmount, setFormDepositAmount] = useState('');
+  const [formRentDays, setFormRentDays] = useState(1);
   const [formError, setFormError] = useState('');
 
   // Dashboard Filters
@@ -179,16 +180,16 @@ function App() {
   };
 
   const cleanOldClients = async (clientsList) => {
-    const ninetyDaysAgo = new Date();
-    ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+    const threeSixtyFiveDaysAgo = new Date();
+    threeSixtyFiveDaysAgo.setDate(threeSixtyFiveDaysAgo.getDate() - 365);
     
     const oldClients = clientsList.filter(client => {
-      return new Date(client.createdAt) < ninetyDaysAgo;
+      return new Date(client.createdAt) < threeSixtyFiveDaysAgo;
     });
 
     if (oldClients.length === 0) return;
 
-    console.log(`Cleaning up ${oldClients.length} clients older than 90 days.`);
+    console.log(`Cleaning up ${oldClients.length} clients older than 365 days.`);
     
     if (isFirebaseConfigured) {
       const { doc, deleteDoc } = await import('firebase/firestore');
@@ -203,7 +204,7 @@ function App() {
     } else {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       let loaded = saved ? JSON.parse(saved) : [];
-      loaded = loaded.filter(c => new Date(c.createdAt) >= ninetyDaysAgo);
+      loaded = loaded.filter(c => new Date(c.createdAt) >= threeSixtyFiveDaysAgo);
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(loaded));
     }
   };
@@ -414,6 +415,12 @@ function App() {
     setFormCostumes(updated);
   };
 
+  const handleRentDaysChange = (newDays) => {
+    setFormRentDays(newDays);
+    const baseRent = formCostumes.reduce((sum, c) => sum + (c.quantity * (c.rentAmount || 0)), 0);
+    setFormRentAmount(baseRent * (Number(newDays) || 1));
+  };
+
   // Open Form for Adding
   const openAddModal = () => {
     setFormClientId(null);
@@ -424,6 +431,7 @@ function App() {
     setFormPaymentStatus('Not paid');
     setFormRentAmount('');
     setFormDepositAmount('');
+    setFormRentDays(1);
     setFormError('');
     setIsCostumeModalOpen(false);
     setIsModalOpen(true);
@@ -439,6 +447,7 @@ function App() {
     setFormPaymentStatus(client.paymentStatus);
     setFormRentAmount(client.rentAmount !== undefined ? client.rentAmount : '');
     setFormDepositAmount(client.depositAmount !== undefined ? client.depositAmount : '');
+    setFormRentDays(client.rentDays !== undefined ? client.rentDays : 1);
     setFormError('');
     setIsCostumeModalOpen(false);
     setIsModalOpen(true);
@@ -477,10 +486,15 @@ function App() {
       name: formName.trim(),
       mobile: formMobile.trim(),
       email: formEmail.trim().toLowerCase(),
-      costumes: formCostumes.map(c => ({ name: c.name.trim(), quantity: c.quantity })),
+      costumes: formCostumes.map(c => ({ 
+        name: c.name.trim(), 
+        quantity: c.quantity,
+        rentAmount: Number(c.rentAmount) || 0
+      })),
       paymentStatus: formPaymentStatus,
       rentAmount: rentAmt,
-      depositAmount: depositAmt
+      depositAmount: depositAmt,
+      rentDays: Number(formRentDays) || 1
     });
   };
 
@@ -673,6 +687,8 @@ function App() {
           setFormRentAmount={setFormRentAmount}
           formDepositAmount={formDepositAmount}
           setFormDepositAmount={setFormDepositAmount}
+          formRentDays={formRentDays}
+          setFormRentDays={handleRentDaysChange}
           formError={formError}
           handleSaveClient={handleSaveClient}
           handleAddCostumeField={handleAddCostumeField}
@@ -687,7 +703,11 @@ function App() {
           isOpen={isCostumeModalOpen}
           onClose={() => setIsCostumeModalOpen(false)}
           initialCostumes={formCostumes}
-          onSave={(costumes) => setFormCostumes(costumes)}
+          onSave={(costumes) => {
+            setFormCostumes(costumes);
+            const totalRent = costumes.reduce((sum, c) => sum + (c.quantity * (c.rentAmount || 0)), 0) * (Number(formRentDays) || 1);
+            setFormRentAmount(totalRent);
+          }}
         />
       )}
 

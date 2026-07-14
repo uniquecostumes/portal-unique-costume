@@ -9,7 +9,7 @@ function History({
 }) {
   const [viewedClient, setViewedClient] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [timeFilter, setTimeFilter] = useState('90'); // '7', '30', '90'
+  const [timeFilter, setTimeFilter] = useState('365'); // '7', '30', '365'
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 15;
 
@@ -59,13 +59,13 @@ function History({
   const endIndex = Math.min(startIndex + pageSize, filteredHistory.length);
   const paginatedClients = filteredHistory.slice(startIndex, endIndex);
 
-  // Helper to calculate days remaining before 90-day cleanup
+  // Helper to calculate days remaining before 365-day cleanup
   const getDaysRemaining = (createdAtStr) => {
     const created = new Date(createdAtStr);
     const now = new Date();
     const diffTime = now.getTime() - created.getTime();
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-    return Math.max(0, 90 - diffDays);
+    return Math.max(0, 365 - diffDays);
   };
 
   // Helper to format date
@@ -93,7 +93,7 @@ function History({
             Client History
           </h2>
           <p className="text-text-muted text-xs mt-1">
-            Displaying clients added in the last 90 days. Records are cleaned up automatically after 90 days.
+            Displaying clients added in the last 365 days. Records are cleaned up automatically after 365 days.
           </p>
         </div>
       </div>
@@ -174,7 +174,7 @@ function History({
           {[
             { label: 'Last 7 Days', value: '7' },
             { label: 'Last 30 Days', value: '30' },
-            { label: 'Last 90 Days', value: '90' },
+            { label: 'Last 365 Days', value: '365' },
           ].map((item) => (
             <button
               key={item.value}
@@ -387,6 +387,10 @@ function History({
                   <div className="text-[9px] font-bold text-text-muted uppercase tracking-wider mb-0.5">Email</div>
                   <div className="text-xs font-semibold text-text-secondary truncate">{viewedClient.email}</div>
                 </div>
+                <div>
+                  <div className="text-[9px] font-bold text-text-muted uppercase tracking-wider mb-0.5">No. of Rental Days</div>
+                  <div className="text-xs font-semibold text-text-secondary">{viewedClient.rentDays || 1}</div>
+                </div>
               </div>
 
               <div className="border-t border-border-main pt-4">
@@ -400,9 +404,16 @@ function History({
                       className="flex items-center justify-between text-xs bg-bg-input border border-border-main rounded-xl py-2.5 px-4 text-text-secondary"
                     >
                       <span className="font-semibold">{costume.name}</span>
-                      <span className="bg-bg-card border border-border-main font-mono px-2 py-0.5 rounded text-[10px] font-bold text-text-primary">
-                        Qty: {costume.quantity}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {costume.rentAmount > 0 && (
+                          <span className="text-[10px] font-mono text-text-muted">
+                            ₹{costume.rentAmount} each
+                          </span>
+                        )}
+                        <span className="bg-bg-card border border-border-main font-mono px-2 py-0.5 rounded text-[10px] font-bold text-text-primary">
+                          Qty: {costume.quantity}
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>

@@ -10,7 +10,7 @@ function CostumeSelectionModal({ isOpen, onClose, initialCostumes, onSave }) {
       setTempCostumes(
         initialCostumes && initialCostumes.length > 0
           ? initialCostumes.map(c => ({ ...c }))
-          : [{ name: '', quantity: 1 }]
+          : [{ name: '', quantity: 1, rentAmount: 0 }]
       );
       setError('');
     }
@@ -19,7 +19,7 @@ function CostumeSelectionModal({ isOpen, onClose, initialCostumes, onSave }) {
   if (!isOpen) return null;
 
   const handleAddRow = () => {
-    setTempCostumes([...tempCostumes, { name: '', quantity: 1 }]);
+    setTempCostumes([...tempCostumes, { name: '', quantity: 1, rentAmount: 0 }]);
   };
 
   const handleRemoveRow = (index) => {
@@ -37,7 +37,11 @@ function CostumeSelectionModal({ isOpen, onClose, initialCostumes, onSave }) {
         if (idx === index) {
           return {
             ...item,
-            [field]: field === 'quantity' ? Math.max(1, parseInt(value) || 1) : value,
+            [field]: field === 'quantity' 
+              ? Math.max(1, parseInt(value) || 1) 
+              : field === 'rentAmount' 
+              ? Math.max(0, parseFloat(value) || 0) 
+              : value,
           };
         }
         return item;
@@ -52,7 +56,7 @@ function CostumeSelectionModal({ isOpen, onClose, initialCostumes, onSave }) {
       setError('Please fill in all costume names.');
       return;
     }
-    onSave(tempCostumes.map(c => ({ name: c.name.trim(), quantity: c.quantity })));
+    onSave(tempCostumes.map(c => ({ name: c.name.trim(), quantity: c.quantity, rentAmount: c.rentAmount || 0 })));
     onClose();
   };
 
@@ -114,6 +118,19 @@ function CostumeSelectionModal({ isOpen, onClose, initialCostumes, onSave }) {
                   className="w-full bg-bg-input border border-border-main focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 rounded-lg py-2 px-2.5 text-xs text-text-primary outline-none transition-all text-center font-mono"
                   value={costume.quantity}
                   onChange={(e) => handleChange(idx, 'quantity', e.target.value)}
+                />
+              </div>
+
+              {/* Rent Price */}
+              <div className="w-24">
+                <input
+                  type="number"
+                  min="0"
+                  required
+                  placeholder="Price (₹)"
+                  className="w-full bg-bg-input border border-border-main focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 rounded-lg py-2 px-2 text-xs text-text-primary outline-none transition-all text-center font-mono"
+                  value={costume.rentAmount || ''}
+                  onChange={(e) => handleChange(idx, 'rentAmount', e.target.value)}
                 />
               </div>
 

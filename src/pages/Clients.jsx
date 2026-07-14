@@ -290,6 +290,10 @@ function Clients({
                   <div className="text-[9px] font-bold text-text-muted uppercase tracking-wider mb-0.5">Email</div>
                   <div className="text-xs font-semibold text-text-secondary truncate">{viewedClient.email}</div>
                 </div>
+                <div>
+                  <div className="text-[9px] font-bold text-text-muted uppercase tracking-wider mb-0.5">No. of Rental Days</div>
+                  <div className="text-xs font-semibold text-text-secondary">{viewedClient.rentDays || 1}</div>
+                </div>
               </div>
 
               {/* Leased Costumes */}
@@ -304,9 +308,16 @@ function Clients({
                       className="flex items-center justify-between text-xs bg-bg-input border border-border-main rounded-xl py-2.5 px-4 text-text-secondary"
                     >
                       <span className="font-semibold">{costume.name}</span>
-                      <span className="bg-bg-card border border-border-main font-mono px-2 py-0.5 rounded text-[10px] font-bold text-text-primary">
-                        Qty: {costume.quantity}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {costume.rentAmount > 0 && (
+                          <span className="text-[10px] font-mono text-text-muted">
+                            ₹{costume.rentAmount} each
+                          </span>
+                        )}
+                        <span className="bg-bg-card border border-border-main font-mono px-2 py-0.5 rounded text-[10px] font-bold text-text-primary">
+                          Qty: {costume.quantity}
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>

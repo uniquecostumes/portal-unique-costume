@@ -19,7 +19,7 @@ function PrintInvoice({ client }) {
         {/* Repeatable Header Group */}
         <thead className="print:table-header-group">
           <tr>
-            <td colSpan={3} className="border-none p-0 pb-2 align-top">
+            <td colSpan={5} className="border-none p-0 pb-2 align-top">
               {/* Header section with Logo & Store Info */}
               <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 border-b-2 border-gold-500/40 pb-2 mb-2">
                 <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
@@ -63,6 +63,10 @@ function PrintInvoice({ client }) {
                     <span className="text-slate-500">Date:</span>
                     <span className="font-semibold text-slate-800">{formattedDate}</span>
                   </div>
+                  <div className="flex items-center gap-1.5 text-[11px]">
+                    <span className="text-slate-500">No. of days for rent:</span>
+                    <span className="font-semibold text-slate-800">{client.rentDays || 1}</span>
+                  </div>
                 </div>
 
                 {/* Customer Info */}
@@ -80,7 +84,9 @@ function PrintInvoice({ client }) {
           <tr className="border-b border-slate-300 text-slate-500 font-bold text-xs text-left">
             <th className="py-1.5 w-16 text-center">S.No</th>
             <th className="py-1.5">Name of Item</th>
-            <th className="py-1.5 w-24 text-center">Quantity</th>
+            <th className="py-1.5 w-24 text-right">Rent Price</th>
+            <th className="py-1.5 w-20 text-center">Qty</th>
+            <th className="py-1.5 w-24 text-right pr-4">Total</th>
           </tr>
         </thead>
 
@@ -90,12 +96,14 @@ function PrintInvoice({ client }) {
             <tr key={idx} className="hover:bg-slate-50/50">
               <td className="py-1.5 text-center font-mono font-medium">{idx + 1}</td>
               <td className="py-1.5 font-semibold text-slate-800">{item.name}</td>
+              <td className="py-1.5 text-right font-mono text-slate-700">₹ {(item.rentAmount || 0).toLocaleString('en-IN')}</td>
               <td className="py-1.5 text-center font-mono font-bold text-slate-900">{item.quantity}</td>
+              <td className="py-1.5 text-right font-mono font-bold text-slate-900 pr-4">₹ {((item.rentAmount || 0) * item.quantity).toLocaleString('en-IN')}</td>
             </tr>
           ))}
           {(!client.costumes || client.costumes.length === 0) && (
             <tr>
-              <td colSpan="3" className="py-4 text-center text-slate-400 italic">
+              <td colSpan="5" className="py-4 text-center text-slate-400 italic">
                 No leased items recorded.
               </td>
             </tr>
@@ -103,16 +111,16 @@ function PrintInvoice({ client }) {
 
           {/* Financial Summary rows inside the same tbody */}
           <tr className="border-t border-slate-200">
-            <td colSpan={2} className="py-1.5 text-right text-slate-500 font-medium pr-6">Total Rent Amount:</td>
-            <td className="py-1.5 text-center font-semibold font-mono text-slate-900">₹ {(client.rentAmount || 0).toLocaleString('en-IN')}</td>
+            <td colSpan={4} className="py-1.5 text-right text-slate-500 font-medium pr-6">Total Rent Amount:</td>
+            <td className="py-1.5 text-right font-semibold font-mono text-slate-900 pr-4">₹ {(client.rentAmount || 0).toLocaleString('en-IN')}</td>
           </tr>
           <tr>
-            <td colSpan={2} className="py-1.5 text-right text-slate-500 font-medium pr-6">Total Deposit Amount:</td>
-            <td className="py-1.5 text-center font-semibold font-mono text-slate-900">₹ {(client.depositAmount || 0).toLocaleString('en-IN')}</td>
+            <td colSpan={4} className="py-1.5 text-right text-slate-500 font-medium pr-6">Total Deposit Amount:</td>
+            <td className="py-1.5 text-right font-semibold font-mono text-slate-900 pr-4">₹ {(client.depositAmount || 0).toLocaleString('en-IN')}</td>
           </tr>
           <tr className="border-t border-slate-200 font-bold">
-            <td colSpan={2} className="py-1.5 text-right text-slate-900 pr-6">Total:</td>
-            <td className="py-1.5 text-center font-mono text-gold-600 text-xs">₹ {((client.rentAmount || 0) + (client.depositAmount || 0)).toLocaleString('en-IN')}</td>
+            <td colSpan={4} className="py-1.5 text-right text-slate-900 pr-6">Total:</td>
+            <td className="py-1.5 text-right font-mono text-gold-600 text-xs pr-4">₹ {((client.rentAmount || 0) + (client.depositAmount || 0)).toLocaleString('en-IN')}</td>
           </tr>
         </tbody>
       </table>

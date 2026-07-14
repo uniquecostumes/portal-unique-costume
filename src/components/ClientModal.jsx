@@ -17,6 +17,8 @@ function ClientModal({
   setFormRentAmount,
   formDepositAmount,
   setFormDepositAmount,
+  formRentDays,
+  setFormRentDays,
   formError,
   handleSaveClient,
   handleAddCostumeField,
@@ -106,6 +108,21 @@ function ClientModal({
                 />
               </div>
             </div>
+
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+                No of days for rent *
+              </label>
+              <input
+                type="number"
+                min="1"
+                required
+                placeholder="1"
+                className="w-full bg-bg-input border border-border-main focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 rounded-xl py-2.5 px-4 text-xs text-text-primary outline-none transition-all font-mono"
+                value={formRentDays}
+                onChange={(e) => setFormRentDays(e.target.value === '' ? '' : Math.max(1, parseInt(e.target.value) || 1))}
+              />
+            </div>
           </div>
 
           {/* Assigned Costumes Summary Display */}
@@ -135,7 +152,7 @@ function ClientModal({
                     <div key={idx} className="flex items-center gap-1.5 bg-bg-card border border-border-main rounded-lg px-2.5 py-1 text-xs text-text-secondary">
                       <span className="font-semibold text-text-primary">{costume.name}</span>
                       <span className="bg-bg-input border border-border-main font-mono px-1.5 py-0.5 rounded text-[10px] font-bold text-gold-500">
-                        × {costume.quantity}
+                        × {costume.quantity} {costume.rentAmount > 0 ? `(₹${costume.rentAmount})` : ''}
                       </span>
                     </div>
                   ))}
